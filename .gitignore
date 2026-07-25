@@ -43,3 +43,11 @@ next-env.d.ts
 
 # clerk configuration (can include secrets)
 /.clerk/
+
+# IDE / Agent metadata
+/.claude/
+/.windsurf/
+/.agents/
+
+# prisma generated client
+/app/generated/prisma
