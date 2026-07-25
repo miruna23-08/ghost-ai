@@ -3,7 +3,7 @@ Clerk is already installed and connected. Wire it into the Next.js app: provider
 ## Design
 
 Use Clerk's 'dark' theme from '@clerk/ui/themes' as base.
-Override Clerk appearance variables using the app's existing CSS variables. Do not harcode colors.
+Override Clerk appearance variables using the app's existing CSS variables. Do not hardcode colors.
 
 ## Sign-in and Sign-up pages
 
@@ -35,7 +35,7 @@ Update '/':
 
 Add Clerk's built in 'UserButton' to the editor navbar right section for profile settings and logout.
 
-Keep Clerk's default user meu and profile flows intact. Do not rebuild or heavily customize Clerk internals.
+Keep Clerk's default user menu and profile flows intact. Do not rebuild or heavily customize Clerk internals.
 
 Use existing Clerk env vars. Do not rename or invent new ones.
 

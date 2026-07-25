@@ -9,7 +9,7 @@ change.
 
 ## Current Goal
 
-- [Next feature spec after 03-auth]
+- 04-project-dialogs
 
 ## Completed
 
@@ -20,11 +20,11 @@ change.
 
 ## In Progress
 
-- None.
+- **04-project-dialogs**: Editor home screen, Create/Rename/Delete dialogs, `useProjectDialogs` hook, sidebar project actions, mobile backdrop.
 
 ## Next Up
 
-- [Next feature spec after 02-editor]
+- [Next feature spec after 04-project-dialogs]
 
 ## Open Questions
 

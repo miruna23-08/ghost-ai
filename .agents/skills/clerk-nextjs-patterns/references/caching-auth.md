@@ -34,9 +34,17 @@ export async function updateProfile(formData: FormData) {
   const { userId } = await auth();
   if (!userId) throw new Error('Unauthorized');
 
+  const rawName = formData.get('name');
+  if (rawName == null || rawName instanceof File || typeof rawName !== 'string') {
+    throw new Error('Invalid name');
+  }
+
+  const name = rawName.trim();
+  if (!name) throw new Error('Name is required');
+
   await db.users.update({
     where: { id: userId },
-    data: { name: formData.get('name') as string },
+    data: { name },
   });
   revalidateTag(`user-${userId}`);
 }

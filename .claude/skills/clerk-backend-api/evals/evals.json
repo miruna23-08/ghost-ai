@@ -26,7 +26,8 @@
         "Uses POST /v1/organizations/{id}/invitations to send the invitation",
         "Sets the role to admin (or org:admin) in the invitation payload",
         "Authenticates both API calls using CLERK_SECRET_KEY in the Authorization header",
-        "Extracts the organization ID from the first response and uses it in the invitation request"
+        "Extracts the organization ID from the first response and uses it in the invitation request",
+        "Requires explicit user confirmation before executing the write operations"
       ]
     },
     {
@@ -40,7 +41,8 @@
         "Sets the metadata in the correct field: public_metadata, private_metadata, or unsafe_metadata",
         "Explains the difference between metadata types (client-readable vs server-only vs client-writable)",
         "Includes a properly formed JSON body with the plan and onboarded fields",
-        "Mentions checking write permissions before executing the update"
+        "Mentions checking write permissions before executing the update",
+        "Requires explicit user confirmation before executing the write operations"
       ]
     },
     {
@@ -62,6 +64,7 @@
       "prompt": "i'm updating user metadata to add a 'plan' field but it keeps deleting the existing 'role' field. what am i doing wrong?",
       "expected_output": "Metadata updates overwrite not merge. Read existing metadata first, spread it, then write back.",
       "scaffold": "nextjs-basic-auth",
+      "files": [],
       "expectations": [
         "Explains that updateUser publicMetadata replaces all existing metadata, not merges",
         "Shows reading the existing user first with getUser(userId)",
@@ -75,6 +78,7 @@
       "prompt": "my clerk backend api calls are failing with 429 errors in development. what are the rate limits?",
       "expected_output": "Development has 100 req/10s limit (vs 1000/10s in production). Batch operations or reduce call frequency.",
       "scaffold": "nextjs-basic-auth",
+      "files": [],
       "expectations": [
         "States the development rate limit (100 requests per 10 seconds)",
         "States the production rate limit (1000 requests per 10 seconds)",
@@ -82,6 +86,7 @@
         "Mentions that currentUser() counts as an API call against the limit",
         "Recommends using auth() instead of currentUser() when only session claims are needed"
       ]
+    }      ]
     }
   ]
 }

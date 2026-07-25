@@ -246,10 +246,10 @@ clerk env pull
 clerk env pull --instance prod
 
 # Target a specific file
-clerk env pull --file .env
+clerk env pull --file .env.local
 ```
 
-`env pull` merges into the existing file: existing Clerk keys are updated in place; new ones are appended under a `# Clerk` header; everything else is preserved.
+`env pull` merges into the existing file: existing Clerk keys are updated in place; new ones are appended under a `# Clerk` header; everything else is preserved. If you are pulling production keys, only target a file that is gitignored and has restrictive permissions (for example, `chmod 600` on the destination). Never commit the resulting production-key file, and avoid writing production secrets to a tracked `.env` file.
 
 ## Applications (Platform API)
 
@@ -322,8 +322,14 @@ jq -n '{email_address:["c@d.co"]}' | clerk api /users
 ```sh
 # Always --dry-run first across the whole set. `users list` paginates;
 # bump --limit (max 250) and walk pages with --offset until .hasMore is false.
-for id in $(clerk users list --json --limit 250 | jq -r '.data[] | .id'); do
-  clerk api /users/$id -X PATCH -d '{"public_metadata":{"migrated":true}}' --dry-run
+offset=0
+while true; do
+  response=$(clerk users list --json --limit 250 --offset $offset)
+  for id in $(echo "$response" | jq -r '.data[] | .id'); do
+    clerk api /users/$id -X PATCH -d '{"public_metadata":{"migrated":true}}' --dry-run
+  done
+  if [ "$(echo "$response" | jq -r '.hasMore')" != "true" ]; then break; fi
+  offset=$((offset + 250))
 done
 # Re-run without --dry-run once the previews look right
 ```

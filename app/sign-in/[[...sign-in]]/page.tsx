@@ -8,7 +8,7 @@ export default function SignInPage() {
       <div className="hidden lg:flex w-1/2 flex-col justify-between px-12 py-10 border-r border-border bg-card">
         {/* Logo */}
         <div className="flex items-center gap-2">
-          <span className="inline-block h-8 w-8 rounded-md bg-[oklch(0.72_0.15_178)]" />
+          <span className="inline-block h-8 w-8 rounded-md bg-primary" />
           <span className="text-lg font-semibold tracking-tight">Ghost AI</span>
         </div>
 
@@ -24,7 +24,7 @@ export default function SignInPage() {
 
           <ul className="space-y-6">
             <li className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[oklch(0.72_0.15_178)]/15 text-[oklch(0.72_0.15_178)]">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
                 <Cpu className="h-4 w-4" />
               </span>
               <div>
@@ -35,7 +35,7 @@ export default function SignInPage() {
               </div>
             </li>
             <li className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[oklch(0.72_0.15_178)]/15 text-[oklch(0.72_0.15_178)]">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
                 <Users className="h-4 w-4" />
               </span>
               <div>
@@ -46,7 +46,7 @@ export default function SignInPage() {
               </div>
             </li>
             <li className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[oklch(0.72_0.15_178)]/15 text-[oklch(0.72_0.15_178)]">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
                 <FileText className="h-4 w-4" />
               </span>
               <div>

@@ -195,14 +195,24 @@ export default function Page() {
     const emailAddress = formData.get('email') as string
     const password = formData.get('password') as string
 
-    await signIn.password({
+    const { error } = await signIn.password({
       emailAddress,
       password,
     })
 
+    if (error) {
+      console.error(error)
+      return
+    }
+
     // If you're using the authenticator app strategy, remove this check.
     if (signIn.status === 'needs_second_factor') {
-      await signIn.mfa.sendPhoneCode()
+      const { error: sendPhoneCodeError } = await signIn.mfa.sendPhoneCode()
+
+      if (sendPhoneCodeError) {
+        console.error(sendPhoneCodeError)
+        return
+      }
     }
 
     if (signIn.status === 'complete') {
@@ -231,9 +241,20 @@ export default function Page() {
     const useBackupCode = formData.get('useBackupCode') === 'on'
 
     if (useBackupCode) {
-      await signIn.mfa.verifyBackupCode({ code })
+      const { error: backupCodeError } = await signIn.mfa.verifyBackupCode({ code })
+
+      if (backupCodeError) {
+        console.error(backupCodeError)
+        return
+      }
     } else {
-      await signIn.mfa.verifyPhoneCode({ code })
+      const { error: phoneCodeError } = await signIn.mfa.verifyPhoneCode({ code })
+
+      if (phoneCodeError) {
+        console.error(phoneCodeError)
+        return
+      }
+
       // If you're using the authenticator app strategy, use the following method instead:
       // await signIn.mfa.verifyTOTP({ code })
     }

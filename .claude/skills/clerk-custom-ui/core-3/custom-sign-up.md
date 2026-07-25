@@ -86,7 +86,7 @@ const { error } = await signUp.verifications.verifyPhoneCode({ code: '123456' })
 
 ```typescript
 // verificationUrl: where the user lands after clicking the email link (relative or absolute)
-const { error } = await signUp.verifications.sendEmailLink({ verificationUrl: '/verify' })
+const { error } = await signUp.verifications.sendEmailLink({ verificationUrl: '${window.location.origin}/verify' })
 // User clicks the link in their email to verify
 ```
 
@@ -177,10 +177,15 @@ export default function SignUpPage() {
     const code = formData.get('code') as string
 
     // For email OTP: change verifyPhoneCode() to verifyEmailCode()
-    await signUp.verifications.verifyPhoneCode({ code })
+    const { error: verifyError } = await signUp.verifications.verifyPhoneCode({ code })
+
+    if (verifyError) {
+      console.error(verifyError)
+      return
+    }
 
     if (signUp.status === 'complete') {
-      await signUp.finalize({
+      const { error: finalizeError } = await signUp.finalize({
         navigate: ({ session, decorateUrl }) => {
           if (session?.currentTask) {
             // Handle pending session tasks
@@ -197,6 +202,10 @@ export default function SignUpPage() {
           }
         },
       })
+
+      if (finalizeError) {
+        console.error(finalizeError)
+      }
     }
   }
 
@@ -206,8 +215,8 @@ export default function SignUpPage() {
 
   if (
     signUp.status === 'missing_requirements' &&
-    // For email OTP: check for phone_number instead of email_address
-    signUp.unverifiedFields.includes('phone_number') &&
+    // For email OTP: check for email_address
+    signUp.unverifiedFields.includes('email_address') &&
     signUp.missingFields.length === 0
   ) {
     return (
