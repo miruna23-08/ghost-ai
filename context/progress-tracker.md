@@ -9,12 +9,15 @@ change.
 
 ## Current Goal
 
-- 02-editor: Editor chrome shell (navbar + project sidebar)
+- 05-prisma
 
 ## Completed
 
 - **01-design-system**: shadcn/ui installed and configured (Tailwind v4), all 7 UI primitive components added (Button, Card, Dialog, Input, Tabs, Textarea, ScrollArea), lucide-react installed, lib/utils.ts created with cn() helper, dark theme activated via `class="dark"` on <html>
 - **02-editor**: Editor chrome shell — `EditorNavbar` (fixed-height top bar, sidebar toggle with PanelLeftOpen/PanelLeftClose icons) and `ProjectSidebar` (overlay, slides from left, Tabs with My Projects/Shared placeholder state, New Project button). Dialog pattern ready via existing `components/ui/dialog.tsx`. `npm run build` passes.
+- **03-auth**: Installed `@clerk/ui`, implemented middleware via `proxy.ts`, built Sign-in and Sign-up pages with custom dark theme CSS variables matching Shadcn UI. Updated root routing and EditorNavbar.
+- **05-prisma**: Created `Project` and `ProjectCollaborator` models in `prisma/models/project.prisma`, updated `prisma/schema.prisma`, implemented `lib/prisma.ts` cached singleton with `DATABASE_URL` driver branching (Accelerate `prisma+postgres://` vs direct `@prisma/adapter-pg`), applied initial migration `20260725154552_init`, and generated Prisma Client. `npm run build` passes.
+
 
 ## In Progress
 
@@ -22,7 +25,7 @@ change.
 
 ## Next Up
 
-- [Next feature spec after 02-editor]
+- [Next feature spec after 05-prisma]
 
 ## Open Questions
 

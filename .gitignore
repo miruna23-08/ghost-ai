@@ -9,6 +9,7 @@
 !.yarn/plugins
 !.yarn/releases
 !.yarn/versions
+/context/current-issues.md
 
 # testing
 /coverage
@@ -39,3 +40,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# clerk configuration (can include secrets)
+/.clerk/
+
+# IDE / Agent metadata
+/.claude/
+/.windsurf/
+/.agents/
+
+# prisma generated client
+/app/generated/prisma
