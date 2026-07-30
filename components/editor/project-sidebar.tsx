@@ -9,23 +9,17 @@ import type { Project } from "@/hooks/use-project-dialogs"
 interface ProjectSidebarProps {
   isOpen: boolean
   onClose: () => void
-  projects: Project[]
+  ownedProjects: Project[]
+  sharedProjects: Project[]
   onNewProject: () => void
   onRename: (project: Project) => void
   onDelete: (project: Project) => void
 }
 
 export function ProjectSidebar({
-  isOpen,
-  onClose,
-  projects,
-  onNewProject,
-  onRename,
-  onDelete,
+  isOpen, onClose, ownedProjects, sharedProjects,
+  onNewProject, onRename, onDelete,
 }: ProjectSidebarProps) {
-  const ownedProjects = projects.filter((p) => p.owned)
-  const sharedProjects = projects.filter((p) => !p.owned)
-
   return (
     <>
       {/* Backdrop scrim (mobile) */}

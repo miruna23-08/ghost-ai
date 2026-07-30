@@ -9,7 +9,7 @@ change.
 
 ## Current Goal
 
-- 05-prisma
+- 07-wire-editor-home
 
 ## Completed
 
@@ -17,6 +17,8 @@ change.
 - **02-editor**: Editor chrome shell — `EditorNavbar` (fixed-height top bar, sidebar toggle with PanelLeftOpen/PanelLeftClose icons) and `ProjectSidebar` (overlay, slides from left, Tabs with My Projects/Shared placeholder state, New Project button). Dialog pattern ready via existing `components/ui/dialog.tsx`. `npm run build` passes.
 - **03-auth**: Installed `@clerk/ui`, implemented middleware via `proxy.ts`, built Sign-in and Sign-up pages with custom dark theme CSS variables matching Shadcn UI. Updated root routing and EditorNavbar.
 - **05-prisma**: Created `Project` and `ProjectCollaborator` models in `prisma/models/project.prisma`, updated `prisma/schema.prisma`, implemented `lib/prisma.ts` cached singleton with `DATABASE_URL` driver branching (Accelerate `prisma+postgres://` vs direct `@prisma/adapter-pg`), applied initial migration `20260725154552_init`, and generated Prisma Client. `npm run build` passes.
+- **06-project-apis**: Implemented REST route handlers `GET /api/projects` (list user's projects), `POST /api/projects` (create project with default 'Untitled Project' name), `PATCH /api/projects/[projectId]` (rename/update project with owner check), and `DELETE /api/projects/[projectId]` (delete project with owner check). Enforced Clerk authentication (`401`) and owner authorization (`403`). `npm run build` passes.
+- **07-wire-editor-home**: Converted `app/editor/page.tsx` to an async server component fetching owned/shared projects server-side via `lib/projects.ts`. Rewrote `useProjectDialogs` hook to accept initial data, call real REST endpoints (POST/PATCH/DELETE), generate slugs with unique suffixes, navigate to new workspace on create, refresh on rename, and redirect to `/editor` or refresh on delete. Updated `EditorShell` and `ProjectSidebar` to use separate `ownedProjects`/`sharedProjects` props. `npm run build` passes.
 
 
 ## In Progress
@@ -25,7 +27,7 @@ change.
 
 ## Next Up
 
-- [Next feature spec after 05-prisma]
+- [Next feature spec after 07-wire-editor-home]
 
 ## Open Questions
 

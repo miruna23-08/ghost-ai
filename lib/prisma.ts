@@ -13,7 +13,13 @@ const createPrismaClient = () => {
     return new PrismaClient({ accelerateUrl: connectionString });
   }
 
-  const pool = new Pool({ connectionString });
+  // Replace deprecated sslmode=require with the explicit verify-full to avoid
+  // a pg deprecation warning about semantics changing in pg v9.
+  const safeConnectionString = connectionString?.replace(
+    "sslmode=require",
+    "sslmode=verify-full"
+  );
+  const pool = new Pool({ connectionString: safeConnectionString });
   const adapter = new PrismaPg(pool);
   return new PrismaClient({ adapter });
 };

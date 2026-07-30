@@ -1,6 +1,8 @@
 "use client"
 
 import { useState, useCallback, useMemo } from "react"
+import { useRouter } from "next/navigation"
+import type { ProjectData } from "@/lib/projects"
 
 export interface Project {
   id: string
@@ -12,7 +14,8 @@ export interface Project {
 export type DialogType = "create" | "rename" | "delete" | null
 
 interface ProjectDialogsState {
-  projects: Project[]
+  ownedProjects: Project[]
+  sharedProjects: Project[]
   activeDialog: DialogType
   targetProject: Project | null
   formName: string
@@ -29,22 +32,42 @@ function slugify(name: string): string {
     .replace(/^-+|-+$/g, "")
 }
 
-const MOCK_PROJECTS: Project[] = [
-  { id: "1", name: "E-Commerce Platform", slug: "e-commerce-platform", owned: true },
-  { id: "2", name: "Blog Engine", slug: "blog-engine", owned: true },
-  { id: "3", name: "Team Dashboard", slug: "team-dashboard", owned: false },
-]
+function shortSuffix(): string {
+  return Math.random().toString(36).slice(2, 7)
+}
 
-export function useProjectDialogs() {
+function projectToUi(p: ProjectData, owned: boolean): Project {
+  return { id: p.id, name: p.name, slug: slugify(p.name), owned }
+}
+
+export function useProjectDialogs(
+  initialOwned: ProjectData[],
+  initialShared: ProjectData[]
+) {
+  const router = useRouter()
+
   const [state, setState] = useState<ProjectDialogsState>({
-    projects: MOCK_PROJECTS,
+    ownedProjects: initialOwned.map((p) => projectToUi(p, true)),
+    sharedProjects: initialShared.map((p) => projectToUi(p, false)),
     activeDialog: null,
     targetProject: null,
     formName: "",
     loading: false,
   })
 
-  const formSlug = useMemo(() => slugify(state.formName), [state.formName])
+  // The room ID preview: slugified name + short suffix
+  const formSlug = useMemo(() => {
+    const base = slugify(state.formName)
+    return base ? `${base}-${shortSuffix()}` : ""
+  }, [state.formName])
+
+  // All projects combined for backwards-compat consumers
+  const projects = useMemo(
+    () => [...state.ownedProjects, ...state.sharedProjects],
+    [state.ownedProjects, state.sharedProjects]
+  )
+
+  /* ── Open helpers ──────────────────────────────── */
 
   const openCreate = useCallback(() => {
     setState((prev) => ({
@@ -87,55 +110,113 @@ export function useProjectDialogs() {
     setState((prev) => ({ ...prev, formName: name }))
   }, [])
 
-  const handleCreate = useCallback(() => {
-    if (!state.formName.trim()) return
-    const newProject: Project = {
-      id: crypto.randomUUID(),
-      name: state.formName.trim(),
-      slug: slugify(state.formName.trim()),
-      owned: true,
+  /* ── Mutations ─────────────────────────────────── */
+
+  const handleCreate = useCallback(async () => {
+    const name = state.formName.trim() || "Untitled Project"
+    setState((prev) => ({ ...prev, loading: true }))
+
+    try {
+      const res = await fetch("/api/projects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      })
+
+      if (!res.ok) throw new Error("Failed to create project")
+
+      const created: ProjectData = await res.json()
+      const roomId = `${slugify(created.name)}-${created.id.slice(-5)}`
+
+      setState((prev) => ({
+        ...prev,
+        ownedProjects: [projectToUi(created, true), ...prev.ownedProjects],
+        activeDialog: null,
+        targetProject: null,
+        formName: "",
+        loading: false,
+      }))
+
+      router.push(`/editor/${roomId}`)
+    } catch {
+      setState((prev) => ({ ...prev, loading: false }))
     }
-    setState((prev) => ({
-      ...prev,
-      projects: [...prev.projects, newProject],
-      activeDialog: null,
-      targetProject: null,
-      formName: "",
-      loading: false,
-    }))
-  }, [state.formName])
+  }, [state.formName, router])
 
-  const handleRename = useCallback(() => {
-    if (!state.formName.trim() || !state.targetProject) return
+  const handleRename = useCallback(async () => {
     const newName = state.formName.trim()
-    setState((prev) => ({
-      ...prev,
-      projects: prev.projects.map((p) =>
-        p.id === prev.targetProject?.id
-          ? { ...p, name: newName, slug: slugify(newName) }
-          : p
-      ),
-      activeDialog: null,
-      targetProject: null,
-      formName: "",
-      loading: false,
-    }))
-  }, [state.formName, state.targetProject])
+    if (!newName || !state.targetProject) return
 
-  const handleDelete = useCallback(() => {
-    if (!state.targetProject) return
-    setState((prev) => ({
-      ...prev,
-      projects: prev.projects.filter((p) => p.id !== prev.targetProject?.id),
-      activeDialog: null,
-      targetProject: null,
-      formName: "",
-      loading: false,
-    }))
-  }, [state.targetProject])
+    setState((prev) => ({ ...prev, loading: true }))
+
+    try {
+      const res = await fetch(`/api/projects/${state.targetProject.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newName }),
+      })
+
+      if (!res.ok) throw new Error("Failed to rename project")
+
+      setState((prev) => ({
+        ...prev,
+        ownedProjects: prev.ownedProjects.map((p) =>
+          p.id === prev.targetProject?.id
+            ? { ...p, name: newName, slug: slugify(newName) }
+            : p
+        ),
+        activeDialog: null,
+        targetProject: null,
+        formName: "",
+        loading: false,
+      }))
+
+      router.refresh()
+    } catch {
+      setState((prev) => ({ ...prev, loading: false }))
+    }
+  }, [state.formName, state.targetProject, router])
+
+  const handleDelete = useCallback(
+    async (activeProjectId?: string) => {
+      if (!state.targetProject) return
+
+      setState((prev) => ({ ...prev, loading: true }))
+
+      try {
+        const res = await fetch(`/api/projects/${state.targetProject.id}`, {
+          method: "DELETE",
+        })
+
+        if (!res.ok) throw new Error("Failed to delete project")
+
+        const deletedId = state.targetProject.id
+
+        setState((prev) => ({
+          ...prev,
+          ownedProjects: prev.ownedProjects.filter((p) => p.id !== deletedId),
+          activeDialog: null,
+          targetProject: null,
+          formName: "",
+          loading: false,
+        }))
+
+        if (activeProjectId && activeProjectId === deletedId) {
+          router.push("/editor")
+        } else {
+          router.refresh()
+        }
+      } catch {
+        setState((prev) => ({ ...prev, loading: false }))
+      }
+    },
+    [state.targetProject, router]
+  )
 
   return {
-    projects: state.projects,
+    projects,
+    ownedProjects: state.ownedProjects,
+    sharedProjects: state.sharedProjects,
     activeDialog: state.activeDialog,
     targetProject: state.targetProject,
     formName: state.formName,

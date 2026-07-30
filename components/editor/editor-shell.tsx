@@ -7,10 +7,16 @@ import { ProjectSidebar } from "./project-sidebar"
 import { ProjectDialogs } from "./project-dialogs"
 import { useProjectDialogs } from "@/hooks/use-project-dialogs"
 import { useState } from "react"
+import type { ProjectData } from "@/lib/projects"
 
-export function EditorShell() {
+interface EditorShellProps {
+  initialOwned: ProjectData[]
+  initialShared: ProjectData[]
+}
+
+export function EditorShell({ initialOwned, initialShared }: EditorShellProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
-  const dialogs = useProjectDialogs()
+  const dialogs = useProjectDialogs(initialOwned, initialShared)
 
   return (
     <div className="flex flex-col h-screen">
@@ -21,7 +27,8 @@ export function EditorShell() {
       <ProjectSidebar
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
-        projects={dialogs.projects}
+        ownedProjects={dialogs.ownedProjects}
+        sharedProjects={dialogs.sharedProjects}
         onNewProject={dialogs.openCreate}
         onRename={dialogs.openRename}
         onDelete={dialogs.openDelete}
@@ -50,7 +57,7 @@ export function EditorShell() {
         onFormNameChange={dialogs.setFormName}
         onConfirmCreate={dialogs.handleCreate}
         onConfirmRename={dialogs.handleRename}
-        onConfirmDelete={dialogs.handleDelete}
+        onConfirmDelete={() => dialogs.handleDelete()}
       />
     </div>
   )
