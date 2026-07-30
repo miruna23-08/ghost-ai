@@ -20,6 +20,7 @@ interface ProjectDialogsState {
   targetProject: Project | null
   formName: string
   loading: boolean
+  error: string | null
 }
 
 function slugify(name: string): string {
@@ -53,6 +54,7 @@ export function useProjectDialogs(
     targetProject: null,
     formName: "",
     loading: false,
+    error: null,
   })
 
   // The room ID preview: slugified name + short suffix
@@ -75,6 +77,7 @@ export function useProjectDialogs(
       activeDialog: "create",
       targetProject: null,
       formName: "",
+      error: null,
     }))
   }, [])
 
@@ -84,6 +87,7 @@ export function useProjectDialogs(
       activeDialog: "rename",
       targetProject: project,
       formName: project.name,
+      error: null,
     }))
   }, [])
 
@@ -93,6 +97,7 @@ export function useProjectDialogs(
       activeDialog: "delete",
       targetProject: project,
       formName: "",
+      error: null,
     }))
   }, [])
 
@@ -103,6 +108,7 @@ export function useProjectDialogs(
       targetProject: null,
       formName: "",
       loading: false,
+      error: null,
     }))
   }, [])
 
@@ -114,7 +120,7 @@ export function useProjectDialogs(
 
   const handleCreate = useCallback(async () => {
     const name = state.formName.trim() || "Untitled Project"
-    setState((prev) => ({ ...prev, loading: true }))
+    setState((prev) => ({ ...prev, loading: true, error: null }))
 
     try {
       const res = await fetch("/api/projects", {
@@ -135,11 +141,17 @@ export function useProjectDialogs(
         targetProject: null,
         formName: "",
         loading: false,
+        error: null,
       }))
 
       router.push(`/editor/${roomId}`)
-    } catch {
-      setState((prev) => ({ ...prev, loading: false }))
+    } catch (error) {
+      console.error("Failed to create project", error)
+      setState((prev) => ({
+        ...prev,
+        loading: false,
+        error: "Failed to create project. Please try again.",
+      }))
     }
   }, [state.formName, router])
 
@@ -147,7 +159,7 @@ export function useProjectDialogs(
     const newName = state.formName.trim()
     if (!newName || !state.targetProject) return
 
-    setState((prev) => ({ ...prev, loading: true }))
+    setState((prev) => ({ ...prev, loading: true, error: null }))
 
     try {
       const res = await fetch(`/api/projects/${state.targetProject.id}`, {
@@ -169,11 +181,17 @@ export function useProjectDialogs(
         targetProject: null,
         formName: "",
         loading: false,
+        error: null,
       }))
 
       router.refresh()
-    } catch {
-      setState((prev) => ({ ...prev, loading: false }))
+    } catch (error) {
+      console.error("Failed to rename project", error)
+      setState((prev) => ({
+        ...prev,
+        loading: false,
+        error: "Failed to rename project. Please try again.",
+      }))
     }
   }, [state.formName, state.targetProject, router])
 
@@ -181,7 +199,7 @@ export function useProjectDialogs(
     async (activeProjectId?: string) => {
       if (!state.targetProject) return
 
-      setState((prev) => ({ ...prev, loading: true }))
+      setState((prev) => ({ ...prev, loading: true, error: null }))
 
       try {
         const res = await fetch(`/api/projects/${state.targetProject.id}`, {
@@ -199,6 +217,7 @@ export function useProjectDialogs(
           targetProject: null,
           formName: "",
           loading: false,
+          error: null,
         }))
 
         if (activeProjectId && activeProjectId === deletedId) {
@@ -206,8 +225,13 @@ export function useProjectDialogs(
         } else {
           router.refresh()
         }
-      } catch {
-        setState((prev) => ({ ...prev, loading: false }))
+      } catch (error) {
+        console.error("Failed to delete project", error)
+        setState((prev) => ({
+          ...prev,
+          loading: false,
+          error: "Failed to delete project. Please try again.",
+        }))
       }
     },
     [state.targetProject, router]
@@ -222,6 +246,7 @@ export function useProjectDialogs(
     formName: state.formName,
     formSlug,
     loading: state.loading,
+    error: state.error,
     openCreate,
     openRename,
     openDelete,

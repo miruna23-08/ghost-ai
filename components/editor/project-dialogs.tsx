@@ -19,6 +19,7 @@ interface DialogProps {
   formName: string
   formSlug: string
   loading: boolean
+  error: string | null
   onClose: () => void
   onFormNameChange: (name: string) => void
   onConfirmCreate: () => void
@@ -32,6 +33,7 @@ export function ProjectDialogs({
   formName,
   formSlug,
   loading,
+  error,
   onClose,
   onFormNameChange,
   onConfirmCreate,
@@ -45,6 +47,7 @@ export function ProjectDialogs({
         formName={formName}
         formSlug={formSlug}
         loading={loading}
+        error={error}
         onClose={onClose}
         onFormNameChange={onFormNameChange}
         onConfirm={onConfirmCreate}
@@ -54,6 +57,7 @@ export function ProjectDialogs({
         targetProject={targetProject}
         formName={formName}
         loading={loading}
+        error={error}
         onClose={onClose}
         onFormNameChange={onFormNameChange}
         onConfirm={onConfirmRename}
@@ -62,6 +66,7 @@ export function ProjectDialogs({
         open={activeDialog === "delete"}
         targetProject={targetProject}
         loading={loading}
+        error={error}
         onClose={onClose}
         onConfirm={onConfirmDelete}
       />
@@ -76,6 +81,7 @@ function CreateProjectDialog({
   formName,
   formSlug,
   loading,
+  error,
   onClose,
   onFormNameChange,
   onConfirm,
@@ -84,6 +90,7 @@ function CreateProjectDialog({
   formName: string
   formSlug: string
   loading: boolean
+  error: string | null
   onClose: () => void
   onFormNameChange: (name: string) => void
   onConfirm: () => void
@@ -122,6 +129,11 @@ function CreateProjectDialog({
               Slug: <span className="font-mono">{formSlug}</span>
             </p>
           )}
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
         </div>
 
         <DialogFooter showCloseButton>
@@ -144,6 +156,7 @@ function RenameProjectDialog({
   targetProject,
   formName,
   loading,
+  error,
   onClose,
   onFormNameChange,
   onConfirm,
@@ -152,6 +165,7 @@ function RenameProjectDialog({
   targetProject: Project | null
   formName: string
   loading: boolean
+  error: string | null
   onClose: () => void
   onFormNameChange: (name: string) => void
   onConfirm: () => void
@@ -185,6 +199,12 @@ function RenameProjectDialog({
           }}
         />
 
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+
         <DialogFooter showCloseButton>
           <Button
             disabled={!formName.trim() || loading}
@@ -204,12 +224,14 @@ function DeleteProjectDialog({
   open,
   targetProject,
   loading,
+  error,
   onClose,
   onConfirm,
 }: {
   open: boolean
   targetProject: Project | null
   loading: boolean
+  error: string | null
   onClose: () => void
   onConfirm: () => void
 }) {
@@ -224,6 +246,12 @@ function DeleteProjectDialog({
             This action cannot be undone.
           </DialogDescription>
         </DialogHeader>
+
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
 
         <DialogFooter showCloseButton>
           <Button

@@ -53,6 +53,7 @@ export function EditorShell({ initialOwned, initialShared }: EditorShellProps) {
         formName={dialogs.formName}
         formSlug={dialogs.formSlug}
         loading={dialogs.loading}
+        error={dialogs.error}
         onClose={dialogs.close}
         onFormNameChange={dialogs.setFormName}
         onConfirmCreate={dialogs.handleCreate}
